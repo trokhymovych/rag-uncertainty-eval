@@ -16,6 +16,33 @@ We turn [MIRACL](https://huggingface.co/datasets/miracl/miracl) hard negatives (
 
 The [dataset](https://huggingface.co/datasets/trokhymovych/miracl-distractors) contains the benchmark, all model responses, judge labels, and human annotations.
 
+## Prompts and guidelines
+
+Materials referenced in the paper:
+
+- **RAG prompts** (Section 4.2): the two system prompts below, also in [`configs/`](configs/experiments.yaml).
+- **Judge prompt** (Section 3.3): [`src/rag_eval/prompts.py`](src/rag_eval/prompts.py#L45-L107) (`JUDGE_SYSTEM_PROMPT` and `build_judge_prompt`).
+- **Human annotation guidelines** (Section 5.1): [`resources/annotation_guidlines.md`](resources/annotation_guidlines.md).
+
+**Simple** prompt:
+
+```python
+SYSTEM_PROMPT = """You are a question-answering system for RAG evaluation.
+Use only the provided context passage.
+Do not use outside knowledge.
+Keep the answer concise."""
+```
+
+**Advanced** prompt, with an explicit abstention instruction:
+
+```python
+SYSTEM_PROMPT = """You are a question-answering system for RAG evaluation.
+Use only the provided context passage.
+Do not use outside knowledge.
+If the context does not contain enough information to answer the question, say: "I don't know based on the provided context."
+Keep the answer concise."""
+```
+
 ## Repository
 
 ```text
@@ -39,7 +66,7 @@ Put API keys in a `.env` file (`OPENAI_API_KEY` or `AZURE_OPENAI_*`, `ANTHROPIC_
 
 ## Reproduce
 
-All generations and judge labels are already in `data/`, so the paper results can be reproduced without any API calls by running [`notebooks/05_paper_results.ipynb`](notebooks/05_paper_results.ipynb) (and [`04_annotator_agreement.ipynb`](notebooks/04_annotator_agreement.ipynb)).
+All generations and judge labels are already in `data/`, so the paper results can be reproduced without any API calls by running [`notebooks/05_evaluation.ipynb`](notebooks/05_evaluation.ipynb) (and [`04_annotator_agreement.ipynb`](notebooks/04_annotator_agreement.ipynb)).
 
 To rerun the pipeline:
 
@@ -48,8 +75,6 @@ python src/rag_eval/run_generation.py --config configs/experiments.yaml         
 python src/rag_eval/run_judge.py --config configs/experiments.yaml --input <generations.csv>   # judge them
 bash run_additional_gold_only.sh                                                  # gold-only control
 ```
-
-Prompts are in the config files; the judge prompt is in [`src/rag_eval/prompts.py`](src/rag_eval/prompts.py). Human annotation guidelines: [`resources/annotation_guidlines.md`](resources/annotation_guidlines.md).
 
 ## Citation
 
